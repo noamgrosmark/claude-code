@@ -1,0 +1,11 @@
+{
+  "name": "personal-plugins",
+  "owner": { "name": "personal" },
+  "plugins": [
+    {
+      "name": "standup",
+      "source": "./standup",
+      "description": "Summarize recent git activity into a short standup update."
+    }
+  ]
+}

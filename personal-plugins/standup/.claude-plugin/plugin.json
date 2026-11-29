@@ -1,0 +1,6 @@
+{
+  "name": "standup",
+  "version": "0.1.0",
+  "description": "Summarize recent git activity into a short standup update.",
+  "author": { "name": "personal" }
+}
