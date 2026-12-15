@@ -12,6 +12,16 @@ function orient(mesh, a, b) {
 }
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
+
+// Extruded side-profile bodywork (z forward, y up). UVs are projected from the side so liveries read as graphics on the panel.
+function panel(pts, width, bevel = 0.025) {
+  const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 6 });
+  g.rotateY(-Math.PI / 2); g.translate(0, 0, 0); // shape x -> z, depth -> x
+  g.computeBoundingBox(); g.translate((g.boundingBox.max.x + g.boundingBox.min.x) / -2, 0, 0);
+  const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getZ(i) + 1.1) / 1.7, (p.getY(i) + 0.1) / 0.6);
+  g.computeVertexNormals(); return g;
+}
 // ---- shared geometry ----
 const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 10, 1);
 const sphere = new THREE.SphereGeometry(1, 16, 12);
@@ -51,6 +61,24 @@ function studGeometry(R) {
   return mergeGeometries(parts);
 }
 
+
+function jerseyTexture(skin) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  const lum = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
+  const alt = lum(skin.suit) > 0.55 ? '#14161c' : '#f3f3f5';
+  g.fillStyle = skin.suit; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = skin.base; g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 70); g.lineTo(128, 120); g.lineTo(0, 70); g.fill();
+  g.fillStyle = alt; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(k * 64 + 8, 256); g.lineTo(k * 64 + 40, 256); g.lineTo(k * 64 + 52, 120); g.lineTo(k * 64 + 20, 130); g.fill(); }
+  g.fillStyle = alt; g.fillRect(0, 232, 256, 24); g.fillStyle = skin.base; g.fillRect(0, 226, 256, 6);
+  g.font = 'bold 22px Impact, sans-serif'; g.fillStyle = alt; g.textAlign = 'center'; g.fillText('DIRT RUSH', 64, 56); g.fillText('DIRT RUSH', 192, 56);
+  const t = new THREE.CanvasTexture(g.canvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
+}
+function pantsTexture(skin) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = skin.pants; g.fillRect(0, 0, 128, 128); g.fillStyle = skin.base; g.fillRect(0, 0, 18, 128); g.fillStyle = '#f3f3f5'; g.fillRect(18, 0, 5, 128); g.fillRect(64, 0, 5, 128); g.fillStyle = skin.base; g.fillRect(69, 0, 18, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 export function createBike(spec, skin, opts = {}) {
   const num = opts.number ?? 7;
   const isDay = true;
@@ -79,14 +107,14 @@ export function createBike(spec, skin, opts = {}) {
   const tube = (parent, a, b, r, mat) => { const m = new THREE.Mesh(unitCyl, mat); m.castShadow = true; orient(m, a, b); m.scale.x = m.scale.z = r; parent.add(m); return m; };
 
   // ================= frame group (scaled by bike size) =================
-  const frame = new THREE.Group(); body.add(frame); frame.scale.setScalar(spec.look.size);
+  const frame = new THREE.Group(); body.add(frame); frame.scale.setScalar(spec.look.size); frame.position.y = -0.15;
   // engine
   if (spec.engine === 'electric') {
     add(frame, boxG, mats.engine, 0, -0.04, 0.05, 0.3, 0.3, 0.6);
     const strip = add(frame, boxG, new THREE.MeshBasicMaterial({ color: 0x35e8ff }), 0.152, -0.04, 0.05, 0.004, 0.08, 0.5); add(frame, boxG, new THREE.MeshBasicMaterial({ color: 0x35e8ff }), -0.152, -0.04, 0.05, 0.004, 0.08, 0.5);
     add(frame, unitCyl, mats.engine, 0, -0.2, -0.25, 0.1, 0.16, 0.1, 0, 0, Math.PI / 2);
   } else {
-    add(frame, boxG, mats.engine, 0, -0.12, 0.03, 0.2, 0.24, 0.34);
+    add(frame, sphere, mats.engine, 0, -0.14, 0.02, 0.11, 0.1, 0.16); add(frame, unitCyl, mats.engine, 0, -0.13, -0.16, 0.085, 0.13, 0.085, 0, 0, Math.PI / 2); add(frame, boxG, mats.engine, 0, -0.17, -0.02, 0.17, 0.12, 0.3);
     add(frame, boxG, mats.dark, 0, -0.29, 0.02, 0.17, 0.025, 0.6, -0.05); add(frame, boxG, mats.dark, 0, -0.2, 0.37, 0.15, 0.15, 0.03, 0.35); // skid plate / bash guard
     const cylN = spec.cyl;
     for (let i = 0; i < cylN; i++) {
@@ -104,10 +132,12 @@ export function createBike(spec, skin, opts = {}) {
   tube(frame, v3(0.08, 0.28, -0.3), v3(0.08, -0.2, -0.22), 0.018, mats.frame); tube(frame, v3(-0.08, 0.28, -0.3), v3(-0.08, -0.2, -0.22), 0.018, mats.frame);
   tube(frame, v3(0.08, 0.3, -0.35), v3(0.07, 0.42, -0.78), 0.017, mats.frame); tube(frame, v3(-0.08, 0.3, -0.35), v3(-0.07, 0.42, -0.78), 0.017, mats.frame);
   // tank + shrouds + seat + fenders (plastics)
-  const tank = add(frame, sphere, mats.plastic, 0, 0.37, 0.2, 0.125, 0.105, 0.3 * spec.look.tankLen);
-  add(frame, boxG, mats.plastic, 0.12, 0.3, 0.14, 0.04, 0.22, 0.55, 0, 0, -0.12); add(frame, boxG, mats.plastic, -0.12, 0.3, 0.14, 0.04, 0.22, 0.55, 0, 0, 0.12);
-  const seat = add(frame, boxG, mats.seat, 0, 0.43, -0.34, 0.17, 0.055, 0.72, -0.03);
-  add(frame, boxG, mats.plastic, 0, 0.4, -0.84, 0.19, 0.02, 0.5, 0.26);
+  const body1 = panel([[0.46, 0.12], [0.49, 0.3], [0.44, 0.44], [0.3, 0.5], [0.1, 0.5], [-0.06, 0.47], [-0.12, 0.43], [-0.12, 0.3], [0.02, 0.24], [0.22, 0.16]], 0.2, 0.035);
+  const tank = new THREE.Mesh(body1, mats.plastic); tank.castShadow = true; tank.scale.z = spec.look.tankLen; frame.add(tank);
+  for (const sx of [-1, 1]) { const sh2 = new THREE.Mesh(panel([[0.52, 0.13], [0.52, 0.36], [0.42, 0.47], [0.16, 0.45], [0.1, 0.3], [0.2, 0.14]], 0.09, 0.03), mats.plastic); sh2.position.x = sx * 0.14; sh2.castShadow = true; frame.add(sh2);
+    const grill = add(frame, boxG, mats.dark, sx * 0.19, 0.3, 0.44, 0.012, 0.17, 0.1); }
+  const seat = new THREE.Mesh(panel([[-0.04, 0.44], [-0.12, 0.485], [-0.55, 0.47], [-0.8, 0.45], [-0.82, 0.41], [-0.1, 0.4]], 0.17, 0.03), mats.seat); seat.castShadow = true; frame.add(seat);
+  const tail = new THREE.Mesh(panel([[-0.5, 0.4], [-0.9, 0.44], [-1.1, 0.57], [-1.06, 0.6], [-0.86, 0.5], [-0.5, 0.45]], 0.19, 0.02), mats.plastic); tail.castShadow = true; frame.add(tail);
   const rf = skin.extras.includes('roundplate');
   const plateTx = plateTexture(num, skin.plate, skin.plate === '#111' ? '#fff' : '#111');
   const plateM = new THREE.MeshStandardMaterial({ map: plateTx, roughness: 0.5, side: THREE.DoubleSide });
@@ -135,7 +165,7 @@ export function createBike(spec, skin, opts = {}) {
   if (spec.look.exhaust !== 'none') add(frame, unitCyl, exTip, ex.x * 0.9, ex.y - 0.01, ex.z + 0.04, 0.045, 0.03, 0.045, Math.PI / 2);
   const exhaustPos = ex.clone();
   // footpegs
-  for (const sx of [-1, 1]) add(frame, boxG, mats.metal, sx * 0.21, -0.2, -0.02, 0.12, 0.014, 0.05);
+  for (const sx of [-1, 1]) add(frame, boxG, mats.metal, sx * 0.21, -0.02, -0.02, 0.12, 0.014, 0.05);
 
   // ================= front assembly =================
   const rake = 0.47, Lw0 = 0.70;
@@ -229,14 +259,14 @@ export function createBike(spec, skin, opts = {}) {
 
   // ================= rider =================
   const rider = new THREE.Group(); body.add(rider);
-  const suitM = new THREE.MeshStandardMaterial({ color: new THREE.Color(skin.suit), roughness: skin.id === 'leather' ? 0.5 : 0.8, metalness: skin.id === 'spikes' ? 0.3 : 0 });
-  const pantsM = new THREE.MeshStandardMaterial({ color: new THREE.Color(skin.pants), roughness: 0.8 });
+  const suitM = new THREE.MeshStandardMaterial({ map: jerseyTexture(skin), roughness: skin.id === 'leather' ? 0.5 : 0.8, metalness: skin.id === 'spikes' ? 0.3 : 0 });
+  const pantsM = new THREE.MeshStandardMaterial({ map: pantsTexture(skin), roughness: 0.8 });
   const helmM = new THREE.MeshStandardMaterial({ color: new THREE.Color(skin.helmet), roughness: 0.25, metalness: 0.2 });
   const visM = new THREE.MeshStandardMaterial({ color: 0x0a0c12, roughness: 0.1, metalness: 0.6 });
   const gloveM = new THREE.MeshStandardMaterial({ color: 0x1b1b1f, roughness: 0.7 });
   const bootM = new THREE.MeshStandardMaterial({ color: 0xe9e9ec, roughness: 0.55 });
   // ---- realistic motocross rider: ~1.78m, tapered limbs, 2-bone IK for arms and legs ----
-  const hip = v3(0, 0.47, -0.12);
+  const hip = v3(0, 0.4, -0.14);
   const L_THIGH = 0.44, L_SHIN = 0.45, L_UP = 0.34, L_FORE = 0.33;
   const accent = new THREE.MeshStandardMaterial({ color: new THREE.Color(skin.base), roughness: 0.6 });
   const padM = new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.5, metalness: 0.2 });
@@ -259,19 +289,19 @@ export function createBike(spec, skin, opts = {}) {
     add(legs, sphere, pantsM, H.x, H.y, H.z, 0.1, 0.1, 0.1);
     add(legs, sphere, padM, knee.x, knee.y + 0.02, knee.z + 0.03, 0.07, 0.085, 0.05);          // knee guard
     const boot = new THREE.Group(); boot.position.copy(ankle); legs.add(boot);
-    add(boot, boxG, bootM, 0, -0.07, 0.04, 0.095, 0.2, 0.12, 0.12);                          // boot shaft
-    add(boot, boxG, bootM, 0, -0.14, 0.09, 0.1, 0.08, 0.24);                                 // foot
-    add(boot, boxG, padM, sx * 0.04, -0.04, 0.08, 0.02, 0.15, 0.04, 0.1); add(boot, boxG, accent, 0, -0.03, 0.1, 0.1, 0.03, 0.05, 0.1);
+    const bg = panel([[-0.075, -0.17], [0.17, -0.17], [0.205, -0.13], [0.16, -0.095], [0.08, -0.04], [0.075, 0.14], [0.065, 0.22], [-0.07, 0.22], [-0.085, 0.0]], 0.11, 0.02);
+    boot.add(new THREE.Mesh(bg, bootM)); for (const yy of [0.0, 0.07, 0.14]) add(boot, boxG, padM, sx * 0.05, yy, 0.06, 0.012, 0.03, 0.1);
+    add(boot, boxG, accent, 0, -0.16, 0.04, 0.11, 0.02, 0.2);
   }
   const torsoG = new THREE.Group(); torsoG.position.copy(hip); rider.add(torsoG);
   const upper = new THREE.Group(); torsoG.add(upper);
-  add(upper, sphere, pantsM, 0, 0.0, 0.0, 0.17, 0.12, 0.13);                                 // pelvis
-  add(upper, sphere, suitM, 0, 0.15, 0.0, 0.155, 0.16, 0.115);                               // abdomen
-  add(upper, sphere, suitM, 0, 0.34, 0.015, 0.18, 0.185, 0.12);
-  for (const sx of [-1, 1]) add(upper, boxG, padM, sx * 0.09, 0.34, 0.125, 0.02, 0.28, 0.01);                                 // chest (with protector bulk)
-  add(upper, boxG, accent, 0, 0.38, 0.118, 0.14, 0.09, 0.01);                                  // jersey chest panel
-  add(upper, boxG, accent, 0, 0.17, 0.115, 0.22, 0.035, 0.01);                               // belt stripe
-  for (const sx of [-1, 1]) add(upper, sphere, suitM, sx * 0.205, 0.43, 0.0, 0.075, 0.075, 0.075); // shoulders
+  const tp = [[0.001, -0.03], [0.14, 0], [0.15, 0.08], [0.125, 0.17], [0.14, 0.27], [0.17, 0.38], [0.165, 0.46], [0.1, 0.51], [0.05, 0.55], [0.001, 0.56]].map(([r, y]) => new THREE.Vector2(r, y));
+  const torso = new THREE.Mesh(new THREE.LatheGeometry(tp, 28), suitM); torso.scale.set(1.25, 1, 0.72); torso.castShadow = true; upper.add(torso);
+  const pel = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), pantsM); pel.scale.set(0.17, 0.11, 0.12); pel.position.y = -0.02; upper.add(pel);
+  add(upper, boxG, padM, 0, 0.3, 0.092, 0.2, 0.27, 0.02);                                    // chest protector
+  add(upper, boxG, accent, 0, 0.16, 0.1, 0.25, 0.04, 0.01);                                  // belt
+  for (const sx of [-1, 1]) add(upper, sphere, suitM, sx * 0.215, 0.45, 0.0, 0.08, 0.08, 0.08); // shoulders
+  add(upper, boxG, padM, 0, 0.38, -0.12, 0.2, 0.3, 0.08);                                    // backpack
   taper(upper, skinM, 0.045, 0.05).scale.set(1, 0.12, 1); const neck = upper.children[upper.children.length - 1]; neck.position.set(0, 0.54, 0.02);
   add(upper, boxG, accent, 0, 0.36, -0.13, 0.22, 0.3, 0.1); add(upper, boxG, padM, 0, 0.5, -0.12, 0.1, 0.05, 0.06); // hydration pack
   add(upper, boxG, accent, 0, 0.5, 0.04, 0.14, 0.03, 0.1); // collar

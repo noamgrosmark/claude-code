@@ -86,7 +86,7 @@ export function buildField(def) {
   };
 
   // ---------- height / mud / colour fields ----------
-  const H = new Float32Array(N * N), M = new Float32Array(N * N), D = new Float32Array(N * N);
+  const H = new Float32Array(N * N), M = new Float32Array(N * N), D = new Float32Array(N * N), LAT = new Float32Array(N * N);
   const COL = new Float32Array(N * N * 3);
   const tmp = { i: 0, s: 0, d: 0, lat: 0 };
   const cDirt = hex(theme.dirt), cDirt2 = hex(theme.dirt2), cGr = hex(theme.ground), cGr2 = hex(theme.ground2), cRock = hex(theme.rock), cMud = hex(theme.mud);
@@ -102,7 +102,7 @@ export function buildField(def) {
       const x = -half + i * CELL, idx = j * N + i;
       const found = nearestRef(x, z, tmp, 56);
       const d = found ? tmp.d : 99;
-      D[idx] = d;
+      D[idx] = d; LAT[idx] = found ? tmp.lat : 0;
       let h;
       const hn = park ? 0 : hills(x, z) + ring(x, z);
       let mud = 0;
@@ -166,7 +166,7 @@ export function buildField(def) {
     const d = D[idx], mud = M[idx];
     const nx = H[j * N + Math.min(N - 1, i + 1)] - H[j * N + Math.max(0, i - 1)], nz = H[Math.min(N - 1, j + 1) * N + i] - H[Math.max(0, j - 1) * N + i];
     const slope = Math.min(1, Math.hypot(nx, nz) / (2 * CELL) * 1.4);
-    const v = 0.5 + 0.5 * noise.fbm(x / 6, z / 6, 3), v2 = noise2.fbm(x / 40, z / 40, 2) * 0.5 + 0.5;
+    const v = 0.5 + 0.5 * noise.fbm(x / 5, z / 5, 4), v2 = noise2.fbm(x / 30, z / 30, 3) * 0.5 + 0.5, v3 = 0.82 + 0.36 * (0.5 + 0.5 * noise2.fbm(x / 11 + 50, z / 11, 3));
     let c0, c1, c2;
     // ground
     let gr = lerp(0, 1, v2);
@@ -174,7 +174,7 @@ export function buildField(def) {
     // track dirt
     const dirtMix = park ? 1 - smooth(def.arena + 18, def.arena + 42, Math.max(Math.abs(x), Math.abs(z))) : 1 - smooth(halfW - 0.5, halfW + 2.8, d);
     const t0 = lerp(cDirt[0], cDirt2[0], v), t1 = lerp(cDirt[1], cDirt2[1], v), t2 = lerp(cDirt[2], cDirt2[2], v);
-    c0 = lerp(g0, t0, dirtMix); c1 = lerp(g1, t1, dirtMix); c2 = lerp(g2, t2, dirtMix);
+    c0 = lerp(g0, t0, dirtMix) * v3; c1 = lerp(g1, t1, dirtMix) * v3; c2 = lerp(g2, t2, dirtMix) * v3;
     // racing groove darkening near centre line
     if (!park && d < halfW) { const gv = (1 - smooth(0, halfW, d)) * 0.08; c0 -= gv; c1 -= gv; c2 -= gv; }
     // rocky steep slopes
@@ -202,7 +202,7 @@ export function buildField(def) {
   };
 
   const W = {
-    def, theme, half, N, cell: CELL, H, M, D, COL, cl, halfW, park, L: cl.L,
+    def, theme, half, N, cell: CELL, H, M, D, LAT, COL, cl, halfW, park, L: cl.L,
     obstacles: [], addObstacle, clearObstacles() { obs.clear(); },
     hn: hills, noise,
     height(x, z) {
