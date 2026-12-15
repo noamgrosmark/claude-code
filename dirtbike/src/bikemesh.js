@@ -206,12 +206,14 @@ export function createBike(spec, skin, opts = {}) {
   const shock = new THREE.Mesh(unitCyl, mats.spring); shock.castShadow = true; body.add(shock);
   const shockRod = new THREE.Mesh(unitCyl, mats.metal); body.add(shockRod);
   const shockTop = v3(0, 0.2, -0.3);
+  const chainU = new THREE.Mesh(unitCyl, mats.dark), chainL = new THREE.Mesh(unitCyl, mats.dark); body.add(chainU, chainL);
+  add(lowerG, boxG, mats.dark, 0.1, 0.0, 0.05, 0.05, 0.1, 0.07); add(lowerG, boxG, mats.dark, -0.07, 0.1, 0.035, 0.03, 0.16, 0.05); add(lowerG, boxG, mats.dark, 0.07, 0.1, 0.035, 0.03, 0.16, 0.05);
   // rear brake disc & sprocket decorative are in wheel
 
   // ================= extras =================
   const lights = [], extraAnim = [];
   const ex2 = skin.extras;
-  if (ex2.includes('handguards')) for (const sx of [-1, 1]) { const hg = add(steerG, boxG, mats.plastic, sx * 0.4, barY + 0.03, 0.04, 0.02, 0.07, 0.14); }
+  if (true) for (const sx of [-1, 1]) { const hg = add(steerG, boxG, mats.plastic, sx * 0.4, barY + 0.03, 0.04, 0.02, 0.07, 0.14); }
   if (ex2.includes('stinger')) add(frame, cone, mats.dark, 0, 0.42, -1.12, 0.05, 0.4, 0.05, -Math.PI / 2 - 0.15);
   if (ex2.includes('mudflap')) add(frame, boxG, mats.rubber, 0, 0.18, -0.99, 0.18, 0.2, 0.012, 0.1);
   if (ex2.includes('rack')) { add(frame, boxG, mats.dark, 0, 0.47, -0.85, 0.28, 0.02, 0.3); add(frame, boxG, new THREE.MeshStandardMaterial({ color: 0x4d5b2e, roughness: 0.9 }), 0, 0.58, -0.85, 0.25, 0.18, 0.25); }
@@ -349,6 +351,7 @@ export function createBike(spec, skin, opts = {}) {
     tmp.set(0, wy - pivotPt.y, wz - pivotPt.z);
     swing.quaternion.setFromUnitVectors(v3(0, 0, -1), tmp.clone().normalize());
     for (const m of [armL, armR]) { m.position.set(m.userData.sx * 0.085, 0, 0); m.quaternion.setFromUnitVectors(Yaxis, v3(0, 0, -1)); m.position.z = -tmp.length() / 2; m.scale.set(0.018, tmp.length(), 0.018); }
+    { const wc = v3(-0.075, wy, wz), s1 = v3(-0.075, -0.23, -0.27); orient(chainU, v3(s1.x, s1.y + 0.1, s1.z), v3(wc.x, wc.y + 0.115, wc.z)); chainU.scale.x = chainU.scale.z = 0.006; orient(chainL, v3(s1.x, s1.y - 0.1, s1.z), v3(wc.x, wc.y - 0.115, wc.z)); chainL.scale.x = chainL.scale.z = 0.006; }
     // shock
     const sb = pivotPt.clone().add(tmp.clone().multiplyScalar(0.55)).add(v3(0, 0.05, 0));
     orient(shock, shockTop, sb); shock.scale.x = shock.scale.z = 0.032;
@@ -395,6 +398,7 @@ function makeWheel(R, mats, skin, spec, front) {
   else { const sp = new THREE.Mesh(spokeGeometry(R), mats.metal); spin.add(sp); }
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 18), skin.extras.includes('redDisc') ? new THREE.MeshStandardMaterial({ color: 0xdd1111, metalness: 0.6, roughness: 0.3 }) : mats.metal);
   disc.rotation.z = Math.PI / 2; disc.position.x = 0.07; spin.add(disc);
+  if (!front) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.012, 32), mats.metal); sp.rotation.z = Math.PI / 2; sp.position.x = -0.075; spin.add(sp); const teeth = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.007, 6, 40), mats.dark); teeth.rotation.y = Math.PI / 2; teeth.position.x = -0.075; spin.add(teeth); }
   let studs = null;
   return { group, spin, addStuds() { if (studs) return; studs = new THREE.Mesh(studGeometry(R), new THREE.MeshStandardMaterial({ color: 0xc8ccd3, metalness: 1, roughness: 0.2 })); spin.add(studs); } };
 }
