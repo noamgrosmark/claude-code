@@ -70,6 +70,7 @@ export class Menu {
     if (!TRACKS.find((t) => t.id === this.s.track)) this.s.track = DEFAULTS.track;
     if (!BIKES.find((b) => b.id === this.s.bike)) this.s.bike = DEFAULTS.bike;
     if (!SKINS.find((b) => b.id === this.s.skin)) this.s.skin = DEFAULTS.skin;
+    if (!('quality' in saved) && window.matchMedia && matchMedia('(pointer: coarse)').matches) this.s.quality = 0;
     this.fixMode();
     this.garage = new Garage(game); game.garage = this.garage;
     game.onMenuRequest = () => { this.render(); this.refreshBike(); };
@@ -134,7 +135,7 @@ export class Menu {
     const s = this.s;
     return `<h3>Graphics</h3><div class="row">${['Low', 'Medium', 'High'].map((n, i) => `<button class="pill ${s.quality === i ? 'on' : ''}" data-q="${i}">${n}</button>`).join('')}</div><div class="hint">Lower the setting if the game runs slowly (disables shadows on Low).</div>
       <h3>Volume</h3><input class="range" type="range" min="0" max="1" step="0.05" value="${s.volume}" data-in="volume">
-      <h3>Credits</h3><div class="hint">Ground textures: Poly Haven (CC0) — Brown Mud Dry, Brown Mud 02, Dry Ground Rocks, Grass Path 2, Gravel Ground 01.</div><h3>Controls</h3><div class="keys"><kbd>W / ↑</kbd><span>Throttle</span><kbd>S / ↓</kbd><span>Brake · reverse</span><kbd>A D / ← →</kbd><span>Steer (and whip in the air)</span><kbd>SPACE</kbd><span>Hop — great for ramps</span><kbd>SHIFT</kbd><span>Handbrake — slide & drift</span><kbd>S in air</kbd><span>Backflip</span><kbd>W in air</kbd><span>Frontflip</span><kbd>C</kbd><span>Third / first person camera</span><kbd>R</kbd><span>Respawn on track</span><kbd>ESC</kbd><span>Pause menu / return to menu</span><kbd>M</kbd><span>Mute</span></div>`;
+      <h3>Credits</h3><div class="hint">Ground textures: Poly Haven (CC0) — Brown Mud Dry, Brown Mud 02, Dry Ground Rocks, Grass Path 2, Gravel Ground 01.</div><h3>Controls</h3><div class="keys"><kbd>Touch</kbd><span>On phones: on-screen buttons — ◀ ▶ steer, GAS, BRAKE (in the air: backflip / frontflip), HOP, DRIFT, CAM</span><kbd>W / ↑</kbd><span>Throttle</span><kbd>S / ↓</kbd><span>Brake · reverse</span><kbd>A D / ← →</kbd><span>Steer (and whip in the air)</span><kbd>SPACE</kbd><span>Hop — great for ramps</span><kbd>SHIFT</kbd><span>Handbrake — slide & drift</span><kbd>S in air</kbd><span>Backflip</span><kbd>W in air</kbd><span>Frontflip</span><kbd>C</kbd><span>Third / first person camera</span><kbd>R</kbd><span>Respawn on track</span><kbd>ESC</kbd><span>Pause menu / return to menu</span><kbd>M</kbd><span>Mute</span></div>`;
   }
 
   paintCanvases() {

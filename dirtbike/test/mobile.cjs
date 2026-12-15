@@ -1,0 +1,21 @@
+const { chromium, devices } = require('playwright');
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const page = await ctx.newPage(); const logs = [];
+  page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
+  await page.addInitScript(() => localStorage.setItem('dirtrush.settings', JSON.stringify({ track: 'park', mode: 'roam', bots: true, botCount: 2, bike: 'ridge', skin: 'blue', weather: 'clear', hour: 15 })));
+  await page.goto('file:///home/user/claude-code/dirtbike/dist/index.html'); await page.waitForTimeout(1500);
+  await page.screenshot({ path: '/tmp/m_menu.png' });
+  await page.tap('#startBtn'); await page.waitForTimeout(2500);
+  await page.evaluate(() => { const g = window.__dirtrush.game; for (let i = 0; i < 260; i++) g.update(1 / 60); });
+  await page.dispatchEvent('.tb.gas', 'pointerdown', { pointerId: 1, bubbles: true });
+  console.log('gas down:', await page.evaluate(() => window.__dirtrush.game.input.isDown('KeyW')));
+  await page.evaluate(() => { const g = window.__dirtrush.game; for (let i = 0; i < 200; i++) g.update(1 / 60); g.renderer.render(g.session.scene, g.camera); });
+  await page.waitForTimeout(300); await page.screenshot({ path: '/tmp/m_game.png' });
+  await page.dispatchEvent('.tb[data-k=KeyC]', 'pointerdown', { pointerId: 2, bubbles: true });
+  await page.evaluate(() => { const g = window.__dirtrush.game; g.update(1 / 60); g.renderer.render(g.session.scene, g.camera); });
+  await page.waitForTimeout(300); await page.screenshot({ path: '/tmp/m_fp.png' });
+  console.log('fp:', await page.evaluate(() => window.__dirtrush.game.fp), logs.join('\n') || 'clean');
+  await browser.close();
+})();

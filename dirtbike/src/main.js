@@ -5,7 +5,7 @@ import { Menu } from './ui.js';
 import { BotBrain } from './bots.js';
 
 const canvas = document.getElementById('c');
-const sfx = new Sfx(), input = new Input();
+const sfx = new Sfx(), input = new Input(); input.bindTouch();
 let game, menu;
 try {
   game = new Game(canvas, sfx, input);

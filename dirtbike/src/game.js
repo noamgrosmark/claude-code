@@ -25,7 +25,7 @@ export class Game {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.camera = new THREE.PerspectiveCamera(65, 1, 0.1, 2600);
+    this.camera = new THREE.PerspectiveCamera(65, 1, 0.05, 2600);
     this.state = 'menu'; this.fields = {}; this.session = null; this.garage = null; this.quality = 1;
     this.clock = new THREE.Clock(); this.acc = 0; this.time = 0; this.fovCur = 65; this.camYaw = 0; this.camPos = new THREE.Vector3(); this.shake = 0;
     this.fp = false; this.ts = { active: false, t: 0, cd: 0 }; this.frame = 0;
@@ -408,6 +408,7 @@ export class Game {
     }
     // shake decay
     this.shake = Math.max(0, this.shake - dt * 1.8);
+    const sb = $('speedBlur'); if (sb) sb.style.opacity = String(clamp((b.speed - 18) / 22, 0, 0.85) * (this.fp ? 0.8 : 1));
   }
 
   // ---- freestyle scoring
@@ -549,11 +550,11 @@ export class Game {
     this.fovCur += (fovT - this.fovCur) * Math.min(1, dt * 5);
     if (this.fp) {
       b.forward(_v); b.up(_v2);
-      _v3.set(0, 1.24, 0.1).applyQuaternion(b.q).add(b.pos);
+      _v3.set(0, 0.8, 0.27).applyQuaternion(b.q).add(b.pos);
       cam.position.copy(_v3);
       _v2.lerp(_up, 0.5).normalize(); cam.up.copy(_v2);
-      cam.lookAt(_v3.x + _v.x * 10, _v3.y + _v.y * 10 - 0.2, _v3.z + _v.z * 10);
-      cam.fov = this.fovCur + 8; cam.updateProjectionMatrix();
+      cam.lookAt(_v3.x + _v.x * 10, _v3.y + _v.y * 10 - 2.2, _v3.z + _v.z * 10);
+      cam.fov = this.fovCur + 14; cam.updateProjectionMatrix();
       if (this.shake > 0) { cam.position.x += (Math.random() - 0.5) * this.shake * 0.08; cam.position.y += (Math.random() - 0.5) * this.shake * 0.08; }
       return;
     }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Dirt Rush — Off-Road Moto Racing</title>
 <meta name="claude:search" content="Dirt Rush is a 3D dirt bike racing and freestyle game that runs in the browser. Pick a track, a bike with its own engine sound and a livery (including leather, spiked, Christmas and fire skins), then race bots, free-roam, or score points with jumps, backflips and drifts. Features suspension and mud physics, weather and time-of-day controls,. Similar to Excitebike, MX vs ATV or Trials games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--txt);font-family:'Rajdhani','Oswald',system-ui,sans-serif;user-select:none}
 #app{position:fixed;inset:0}
-canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .45s ease}
+canvas#c{filter:saturate(1.14) contrast(1.06);position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .45s ease}
 .hidden{display:none!important}
 .oswald{font-family:'Oswald','Impact',sans-serif;letter-spacing:.04em;text-transform:uppercase}
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
@@ -117,6 +117,25 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:18px}td,th{pa
 body.frozen canvas#c{filter:grayscale(.88) sepia(.55) hue-rotate(38deg) saturate(1.5) contrast(1.15) brightness(1.04)}
 body.frozen #tsTint,body.frozen #tsGo,body.frozen #tsCount{opacity:1}
 @media (max-width:760px){#menuPanel{padding:14px}.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}#spd{font-size:60px}#pos{font-size:44px}#map{width:120px;height:120px}}
+#speedBlur{inset:0;opacity:0;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-mask-image:radial-gradient(ellipse at 50% 55%,transparent 38%,#000 100%);mask-image:radial-gradient(ellipse at 50% 55%,transparent 38%,#000 100%);transition:opacity .2s}
+#touch{display:none;inset:0}
+body.touch #touch{display:block}body.touch #keysHint{display:none}body.touch #menuBtn{padding:10px 14px}
+.tpad{position:absolute;display:flex;gap:12px;pointer-events:none}
+.tpad.tl{left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom))}
+.tpad.tr{right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+.tpad.tm{left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));gap:8px}
+.tb{pointer-events:auto;touch-action:none;width:84px;height:84px;border-radius:50%;background:rgba(10,12,18,.5);border:2px solid rgba(255,255,255,.35);color:#fff;font-family:Oswald,sans-serif;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(3px);-webkit-user-select:none;user-select:none}
+.tb small{font-size:9px;letter-spacing:.06em;opacity:.7;font-family:Rajdhani,sans-serif}
+.tb.big{width:104px;height:104px;font-size:20px;letter-spacing:.08em}.tb.gas{background:rgba(255,106,26,.55);border-color:#ffc21a}
+.tb.sm{width:auto;height:40px;border-radius:20px;font-size:13px;padding:0 12px;letter-spacing:.06em}
+.tb.on,.tb:active{background:rgba(255,194,26,.7);color:#111}
+body.touch #speedo{right:auto;left:14px;bottom:auto;top:112px;text-align:left}body.touch #rpmbar{margin:6px 0 0 0}body.touch #bikeName{display:none}body.touch #spd{font-size:54px}body.touch #rpmbar{width:160px}body.touch #tricks{bottom:210px}body.touch #tsIcon{display:none}
+body.touch #mapWrap #map{width:110px;height:110px}
+@media (max-height:480px){#banner{font-size:34px;top:14%}#count{font-size:110px;top:22%}#pos{font-size:40px}.tb{width:68px;height:68px}.tb.big{width:88px;height:88px}}
+@media (max-width:760px),(pointer:coarse){#menuPanel{width:100%;background:linear-gradient(90deg,rgba(8,10,15,.97),rgba(8,10,15,.88))}#tabs{flex-wrap:nowrap;overflow-x:auto}.tab{padding:8px 14px;white-space:nowrap}}
+html,body{touch-action:none;overscroll-behavior:none}
+@media (max-height:480px){#menuPanel{padding:8px 16px 8px 14px}#logo{margin-bottom:4px}#logo b{font-size:28px}#logo span{display:none}#tabs{margin-bottom:6px}.tab{padding:5px 12px;font-size:12px}.card canvas{display:none}.card{padding:7px}.card .nm{font-size:14px}.card .sub{font-size:11px}#startBtn{font-size:20px;padding:8px 26px}#menuFoot{margin-top:6px;padding-top:6px}h3{margin:8px 0 5px}.g2{grid-template-columns:repeat(3,1fr)}#summary{font-size:12px}}
+#tabBody{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -134,6 +153,12 @@ body.frozen #tsTint,body.frozen #tsGo,body.frozen #tsCount{opacity:1}
     <div id="air"></div>
     <div id="speedo"><div id="spd">0<small>KM/H</small></div><div id="gear">N</div><div id="rpmbar"><i></i></div><div id="bikeName"></div></div>
     <div id="fpTag"></div>
+    <div id="speedBlur"></div>
+    <div id="touch">
+      <div class="tpad tl"><button class="tb" data-k="KeyA">◀</button><button class="tb" data-k="KeyD">▶</button></div>
+      <div class="tpad tr"><button class="tb big" data-k="KeyS">BRAKE<small>air: backflip</small></button><button class="tb big gas" data-k="KeyW">GAS<small>air: frontflip</small></button></div>
+      <div class="tpad tm"><button class="tb sm" data-k="KeyC">📷 CAM</button><button class="tb sm" data-k="Space">⤴ HOP</button><button class="tb sm" data-k="ShiftLeft">DRIFT</button><button class="tb sm" data-k="KeyR">↺ RESET</button></div>
+    </div>
     <div id="keysHint">W/S gas·brake &nbsp; A/D steer &nbsp; SPACE hop &nbsp; SHIFT drift &nbsp; <b>in air:</b> S backflip · W frontflip &nbsp; C camera &nbsp; R respawn &nbsp; M mute</div>
   </div>
   <div id="pause" class="overlay hidden"><div class="box" id="pauseBox"></div></div>

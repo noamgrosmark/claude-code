@@ -77,6 +77,12 @@ function pineGeo() {
   sizes.forEach(([r, h, y], i) => parts.push(colorize(strip(new THREE.ConeGeometry(r, h, 7)).translate(0, y, 0), i % 2 ? 0x2f5a2e : 0x264f29, 0.12, 3 + i)));
   return mergeGeometries(parts);
 }
+function broadleafGeo() {
+  const parts = [colorize(strip(new THREE.CylinderGeometry(0.2, 0.34, 3.2, 6)).translate(0, 1.6, 0), 0x5a4330, 0.1, 4)];
+  const blobs = [[0, 4.6, 0, 2.3], [1.4, 3.8, 0.4, 1.6], [-1.3, 4.0, -0.5, 1.7], [0.3, 5.7, 0.6, 1.5], [0.2, 3.7, -1.5, 1.5]];
+  blobs.forEach(([x, y, z, r], i) => parts.push(colorize(strip(new THREE.IcosahedronGeometry(r, 1)).translate(x, y, z), [0x4f8a3a, 0x5a9a42, 0x437a32, 0x68a84a, 0x4a8236][i % 5], 0.16, 7 + i)));
+  return mergeGeometries(parts);
+}
 function cactusGeo() {
   const parts = [];
   const c = 0x4f8a43;
@@ -138,7 +144,8 @@ export function buildScenery(W, quality = 1) {
   if (def.theme === 'forest') {
     const n = Math.floor(900 * quality);
     const trees = place(n, W.halfW + 5, 999, (x, z) => W.sampleGrid(W.M, x, z) < 0.5 && Math.max(Math.abs(x), Math.abs(z)) < half - 30).map((p) => ({ ...p, s: 0.8 + r() * 0.9, ry: r() * 6, c: [0xffffff, 0xe0f0d0, 0xcfe6c0, 0xf0ffe8][Math.floor(r() * 4)] }));
-    makeInst(pineGeo(), mat, trees); solids(trees, (t) => 0.55 * t.s);
+    const split = trees.filter((_, i) => i % 3), broad = trees.filter((_, i) => !(i % 3)).map((t) => ({ ...t, s: t.s * 1.1 }));
+    makeInst(pineGeo(), mat, split); solids(split, (t) => 0.55 * t.s); makeInst(broadleafGeo(), mat, broad); solids(broad, (t) => 0.5 * t.s);
     const rocks = place(120, W.halfW + 5, 80).map((p) => ({ ...p, s: 0.7 + r() * 1.4, ry: r() * 6 })); makeInst(rockGeo(5), rockMat, rocks); solids(rocks, (t) => 0.9 * t.s);
     // fallen logs
     const logs = place(40, W.halfW + 4, 60).map((p) => ({ ...p, y: p.y + 0.25, sx: 0.35, sy: 3 + r() * 3, sz: 0.35, rz: Math.PI / 2, ry: r() * 6, c: 0xffffff }));
@@ -200,7 +207,7 @@ export function buildScenery(W, quality = 1) {
     for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2; const sq = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); const px = Math.cos(a) / sq * (def.arena - 14), pz = Math.sin(a) / sq * (def.arena - 14); flags.push({ x: px, z: pz, y: W.height(px, pz), s: 1, ry: r() * 6, c: [0xff3d3d, 0x3da0ff, 0xffd23d, 0x3dff7a, 0xff3dd0][k % 5] }); }
     makeInst(pole, mat, flags); const fm = makeInst(flagG, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 }), flags.map((f) => ({ ...f, y: f.y })), false);
     const rocks = place(30, 999, 999, (x, z) => Math.max(Math.abs(x), Math.abs(z)) > def.arena + 14 && Math.max(Math.abs(x), Math.abs(z)) < half - 20).map((p) => ({ ...p, s: 2 + r() * 4, ry: r() * 6 })); makeInst(rockGeo(3), rockMat, rocks);
-    const trees = place(160, 999, 999, (x, z) => Math.max(Math.abs(x), Math.abs(z)) > def.arena + 18 && Math.max(Math.abs(x), Math.abs(z)) < half - 20).map((p) => ({ ...p, s: 0.9 + r() * 0.8, ry: r() * 6, c: 0xffffff })); makeInst(pineGeo(), mat, trees);
+    const trees = place(160, 999, 999, (x, z) => Math.max(Math.abs(x), Math.abs(z)) > def.arena + 18 && Math.max(Math.abs(x), Math.abs(z)) < half - 20).map((p) => ({ ...p, s: 0.9 + r() * 0.8, ry: r() * 6, c: 0xffffff })); makeInst(pineGeo(), mat, trees.filter((_, i) => i % 2)); makeInst(broadleafGeo(), mat, trees.filter((_, i) => !(i % 2)));
   }
 
   // ---- grass tufts & pebbles for ground-level realism ----
