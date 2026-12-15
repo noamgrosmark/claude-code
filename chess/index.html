@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess vs Bots</title>
+  <link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body>
+  <main id="app">
+    <section id="play" hidden>
+      <div id="board-col">
+        <div class="player" id="top-player"></div>
+        <div id="board-wrap"><div id="board" role="grid" aria-label="Chess board"></div><div id="promo" hidden></div></div>
+        <div class="player" id="bottom-player"></div>
+      </div>
+      <aside id="side">
+        <div id="status" aria-live="polite"></div>
+        <ol id="moves"></ol>
+        <div id="buttons">
+          <button id="undo">Take back</button>
+          <button id="flip">Flip board</button>
+          <button id="resign">Resign</button>
+          <button id="new">New game</button>
+        </div>
+      </aside>
+    </section>
+
+    <dialog id="setup">
+      <form method="dialog" id="setup-form">
+        <h1>Play vs a bot</h1>
+        <label>Bot strength: <strong id="elo-label"></strong> Elo
+          <input type="range" id="elo" min="300" max="2000" step="50" value="1000">
+        </label>
+        <div id="presets"></div>
+        <fieldset>
+          <legend>You play</legend>
+          <label><input type="radio" name="color" value="w" checked> White</label>
+          <label><input type="radio" name="color" value="r"> Random</label>
+          <label><input type="radio" name="color" value="b"> Black</label>
+        </fieldset>
+        <button id="start" value="start">Start game</button>
+      </form>
+    </dialog>
+
+    <dialog id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-reason"></p>
+      <button id="rematch">Rematch</button>
+      <button id="over-new">New game</button>
+      <button id="over-close">Review board</button>
+    </dialog>
+  </main>
+  <script type="module" src="src/ui/main.js"></script>
+</body>
+</html>
