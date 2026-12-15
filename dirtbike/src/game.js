@@ -684,7 +684,7 @@ export class Game {
         const cur = S.raceT - pl.lapStart;
         $('lapbox').innerHTML = `Lap <b>${lapShow}</b>${S.cfg.timeLimit ? ` · <b>${fmtTime(S.timeLeft)}</b>` : ''}`;
         const best = isFinite(pl.bestLap) ? pl.bestLap : (S.best ? S.best.best : Infinity);
-        $('times').innerHTML = `${this.state === 'countdown' ? '' : fmtTime(cur)}<br>${pl.lapTimes.slice(-3).map((t, i, a) => `L${pl.lapTimes.length - a.length + i + 1} ${fmtTime(t)}`).join(' &nbsp; ')}${isFinite(best) ? `<br>BEST ${fmtTime(best)}` : ''}`;
+        $('times').innerHTML = `${pl.lapTimes.slice(-3).map((t, i, a) => `L${pl.lapTimes.length - a.length + i + 1} ${fmtTime(t)}`).join(' &nbsp; ')}${isFinite(best) ? `<br>BEST ${fmtTime(best)}` : ''}`;
       }
       if (mode === 'freestyle') { $('scoreV').textContent = S.score.toLocaleString(); $('timerV').textContent = fmtTime(S.timeLeft).slice(0, 4); if (S.comboT <= 0 && !S.driftPts) $('combo').textContent = ''; else if (!S.driftPts) $('combo').textContent = S.combo > 1 ? `COMBO ×${S.combo}` : ''; }
     }
