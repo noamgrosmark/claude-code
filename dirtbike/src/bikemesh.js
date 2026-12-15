@@ -86,7 +86,8 @@ export function createBike(spec, skin, opts = {}) {
     const strip = add(frame, boxG, new THREE.MeshBasicMaterial({ color: 0x35e8ff }), 0.152, -0.04, 0.05, 0.004, 0.08, 0.5); add(frame, boxG, new THREE.MeshBasicMaterial({ color: 0x35e8ff }), -0.152, -0.04, 0.05, 0.004, 0.08, 0.5);
     add(frame, unitCyl, mats.engine, 0, -0.2, -0.25, 0.1, 0.16, 0.1, 0, 0, Math.PI / 2);
   } else {
-    add(frame, boxG, mats.engine, 0, -0.14, 0.02, 0.3, 0.3, 0.42);
+    add(frame, boxG, mats.engine, 0, -0.12, 0.03, 0.2, 0.24, 0.34);
+    add(frame, boxG, mats.dark, 0, -0.29, 0.02, 0.17, 0.025, 0.6, -0.05); add(frame, boxG, mats.dark, 0, -0.2, 0.37, 0.15, 0.15, 0.03, 0.35); // skid plate / bash guard
     const cylN = spec.cyl;
     for (let i = 0; i < cylN; i++) {
       const x = cylN === 1 ? 0 : (i - 0.5) * 0.19;
@@ -103,10 +104,10 @@ export function createBike(spec, skin, opts = {}) {
   tube(frame, v3(0.08, 0.28, -0.3), v3(0.08, -0.2, -0.22), 0.018, mats.frame); tube(frame, v3(-0.08, 0.28, -0.3), v3(-0.08, -0.2, -0.22), 0.018, mats.frame);
   tube(frame, v3(0.08, 0.3, -0.35), v3(0.07, 0.42, -0.78), 0.017, mats.frame); tube(frame, v3(-0.08, 0.3, -0.35), v3(-0.07, 0.42, -0.78), 0.017, mats.frame);
   // tank + shrouds + seat + fenders (plastics)
-  const tank = add(frame, sphere, mats.plastic, 0, 0.37, 0.2, 0.15, 0.14, 0.34 * spec.look.tankLen);
-  add(frame, boxG, mats.plastic, 0.13, 0.3, 0.12, 0.05, 0.2, 0.5, 0, 0, -0.1); add(frame, boxG, mats.plastic, -0.13, 0.3, 0.12, 0.05, 0.2, 0.5, 0, 0, 0.1);
-  const seat = add(frame, boxG, mats.seat, 0, 0.43, -0.32, 0.2, 0.08, 0.62, -0.04);
-  add(frame, boxG, mats.plastic, 0, 0.405, -0.78, 0.17, 0.02, 0.4, 0.2);
+  const tank = add(frame, sphere, mats.plastic, 0, 0.37, 0.2, 0.125, 0.105, 0.3 * spec.look.tankLen);
+  add(frame, boxG, mats.plastic, 0.12, 0.3, 0.14, 0.04, 0.22, 0.55, 0, 0, -0.12); add(frame, boxG, mats.plastic, -0.12, 0.3, 0.14, 0.04, 0.22, 0.55, 0, 0, 0.12);
+  const seat = add(frame, boxG, mats.seat, 0, 0.43, -0.34, 0.17, 0.055, 0.72, -0.03);
+  add(frame, boxG, mats.plastic, 0, 0.4, -0.84, 0.19, 0.02, 0.5, 0.26);
   const rf = skin.extras.includes('roundplate');
   const plateTx = plateTexture(num, skin.plate, skin.plate === '#111' ? '#fff' : '#111');
   const plateM = new THREE.MeshStandardMaterial({ map: plateTx, roughness: 0.5, side: THREE.DoubleSide });
@@ -233,7 +234,7 @@ export function createBike(spec, skin, opts = {}) {
   const helmM = new THREE.MeshStandardMaterial({ color: new THREE.Color(skin.helmet), roughness: 0.25, metalness: 0.2 });
   const visM = new THREE.MeshStandardMaterial({ color: 0x0a0c12, roughness: 0.1, metalness: 0.6 });
   const gloveM = new THREE.MeshStandardMaterial({ color: 0x1b1b1f, roughness: 0.7 });
-  const bootM = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.6 });
+  const bootM = new THREE.MeshStandardMaterial({ color: 0xe9e9ec, roughness: 0.55 });
   // ---- realistic motocross rider: ~1.78m, tapered limbs, 2-bone IK for arms and legs ----
   const hip = v3(0, 0.47, -0.12);
   const L_THIGH = 0.44, L_SHIN = 0.45, L_UP = 0.34, L_FORE = 0.33;
@@ -272,11 +273,13 @@ export function createBike(spec, skin, opts = {}) {
   add(upper, boxG, accent, 0, 0.17, 0.115, 0.22, 0.035, 0.01);                               // belt stripe
   for (const sx of [-1, 1]) add(upper, sphere, suitM, sx * 0.205, 0.43, 0.0, 0.075, 0.075, 0.075); // shoulders
   taper(upper, skinM, 0.045, 0.05).scale.set(1, 0.12, 1); const neck = upper.children[upper.children.length - 1]; neck.position.set(0, 0.54, 0.02);
+  add(upper, boxG, accent, 0, 0.36, -0.13, 0.22, 0.3, 0.1); add(upper, boxG, padM, 0, 0.5, -0.12, 0.1, 0.05, 0.06); // hydration pack
+  add(upper, boxG, accent, 0, 0.5, 0.04, 0.14, 0.03, 0.1); // collar
   const helmet = new THREE.Group(); helmet.position.set(0, 0.67, 0.045); upper.add(helmet);
   add(helmet, sphere, helmM, 0, 0.0, -0.01, 0.118, 0.125, 0.15);                              // shell
   add(helmet, sphere, helmM, 0, -0.07, 0.07, 0.085, 0.07, 0.085);                            // cheek / chin bar
   add(helmet, boxG, helmM, 0, -0.075, 0.145, 0.08, 0.05, 0.05, -0.3);                        // chin guard front
-  add(helmet, boxG, helmM, 0, 0.115, 0.145, 0.15, 0.012, 0.15, -0.3);                        // peak
+  add(helmet, boxG, helmM, 0, 0.12, 0.17, 0.17, 0.012, 0.22, -0.35);                        // peak
   add(helmet, boxG, accent, 0, 0.1, 0.0, 0.03, 0.01, 0.3);                                   // centre stripe
   add(helmet, boxG, goggleM, 0, 0.02, 0.06, 0.245, 0.075, 0.11);                             // goggle frame
   add(helmet, boxG, lensM, 0, 0.02, 0.118, 0.19, 0.05, 0.012);                               // lens
