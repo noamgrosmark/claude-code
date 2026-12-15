@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import texDirt from './tex/dirt.jpg';
+import texMud from './tex/mud.jpg';
+import texSand from './tex/sand.jpg';
+import texGrass from './tex/grass.jpg';
+import texGravel from './tex/gravel.jpg';
 import { rng, makeNoise, smooth, clamp } from './util.js';
 
 function colorize(geo, hex, jitter = 0, seed = 1) {
@@ -38,15 +43,19 @@ export function buildTerrain(W) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, map: detailTexture(), roughness: 0.96, metalness: 0 });
   const lat = new Float32Array(N * N); for (let k = 0; k < N * N; k++) lat[k] = W.park ? 99 : W.LAT[k];
   g.setAttribute('aLat', new THREE.BufferAttribute(lat, 1));
-  mat.bumpMap = mat.map; mat.bumpScale = 1.6;
+  const mudA = new Float32Array(N * N); for (let k = 0; k < N * N; k++) mudA[k] = W.M[k];
+  g.setAttribute('aMud', new THREE.BufferAttribute(mudA, 1));
+  const ld = (u) => { const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const groundSrc = { desert: texSand, forest: texGrass, quarry: texGravel, badlands: texGrass, park: texGrass }[W.def.theme] || texGrass;
+  const T = { tDirt: { value: ld(texDirt) }, tMud: { value: ld(texMud) }, tGround: { value: ld(groundSrc) } };
   const uniforms = { uSnow: { value: 0 }, uWet: { value: 0 } };
   mat.userData.uniforms = uniforms;
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uSnow = uniforms.uSnow; sh.uniforms.uWet = uniforms.uWet;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aOff; attribute float aLat; varying float vOff; varying float vLat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOff = aOff; vLat = aLat;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vOff; varying float vLat; uniform float uSnow; uniform float uWet;')
-      .replace('#include <map_fragment>', `vec4 t1 = texture2D(map, vMapUv); vec4 t2 = texture2D(map, vMapUv * 0.083 + vec2(0.37, 0.11)); vec4 t3 = texture2D(map, vMapUv * 0.31 + vec2(0.71, 0.53));
-        diffuseColor.rgb *= t1.rgb * t2.rgb * t3.rgb * 2.1;`)
+    sh.uniforms.uSnow = uniforms.uSnow; sh.uniforms.uWet = uniforms.uWet; Object.assign(sh.uniforms, T);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aOff; attribute float aLat; attribute float aMud; varying float vOff; varying float vLat; varying float vMud;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOff = aOff; vLat = aLat; vMud = aMud;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vOff; varying float vLat; varying float vMud; uniform float uSnow; uniform float uWet; uniform sampler2D tDirt; uniform sampler2D tMud; uniform sampler2D tGround;\nvec3 smp(sampler2D t, vec2 u){ return mix(texture2D(t, u).rgb, texture2D(t, u * 0.173 + vec2(0.31, 0.17)).rgb, 0.45); }')
+      .replace('#include <map_fragment>', `vec2 tuv = vMapUv * 2.2; vec3 sg = smp(tGround, tuv); vec3 sd = smp(tDirt, tuv); vec3 sm = smp(tMud, tuv);
+        vec3 tcol = mix(sg, sd, 1.0 - vOff); tcol = mix(tcol, sm, smoothstep(0.08, 0.55, vMud)); diffuseColor.rgb *= tcol * 1.9;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float onTrack = 1.0 - vOff; float al = abs(vLat);
         float rut = exp(-pow((al - 1.15) / 0.3, 2.0)) + exp(-pow((al - 2.9) / 0.35, 2.0)) * 0.6;
@@ -197,14 +206,17 @@ export function buildScenery(W, quality = 1) {
   // ---- grass tufts & pebbles for ground-level realism ----
   {
     const gc = document.createElement('canvas'); gc.width = 128; gc.height = 64; const gg = gc.getContext('2d'); const gr = rng(99);
-    for (let b = 0; b < 26; b++) { const x = 8 + gr() * 112, h = 26 + gr() * 34, lean = (gr() - 0.5) * 22, sh = 150 + gr() * 90; gg.strokeStyle = `rgb(${sh * 0.75},${sh},${sh * 0.5})`; gg.lineWidth = 2 + gr() * 2; gg.lineCap = 'round'; gg.beginPath(); gg.moveTo(x, 64); gg.quadraticCurveTo(x + lean * 0.3, 64 - h * 0.6, x + lean, 64 - h); gg.stroke(); }
-    const gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace;
+    const mc = document.createElement('canvas'); mc.width = 128; mc.height = 64; const mg = mc.getContext('2d');
+    const grd = mg.createLinearGradient(0, 64, 0, 0); grd.addColorStop(0, '#6f8f3a'); grd.addColorStop(1, '#d6e08a'); mg.fillStyle = grd; mg.fillRect(0, 0, 128, 64);
+    gg.fillStyle = '#000'; gg.fillRect(0, 0, 128, 64);
+    for (let b = 0; b < 26; b++) { const x = 8 + gr() * 112, h = 26 + gr() * 34, lean = (gr() - 0.5) * 22; gg.strokeStyle = '#fff'; gg.lineWidth = 2 + gr() * 2; gg.lineCap = 'round'; gg.beginPath(); gg.moveTo(x, 64); gg.quadraticCurveTo(x + lean * 0.3, 64 - h * 0.6, x + lean, 64 - h); gg.stroke(); }
+    const gt = new THREE.CanvasTexture(mc); gt.colorSpace = THREE.SRGBColorSpace; const ga = new THREE.CanvasTexture(gc);
     const quad = (rot) => { const q = new THREE.PlaneGeometry(1.2, 0.6); q.translate(0, 0.3, 0); q.rotateY(rot); const nn = q.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, 1, 0); return q; };
     const gg2 = mergeGeometries([quad(0), quad(Math.PI / 2), quad(Math.PI / 4)]);
     const tint = { desert: 0xcdb46a, forest: 0x5f8a3f, quarry: 0x8f9a62, badlands: 0x8a9650, park: 0x7aa850 }[def.theme] || 0x7aa850;
     const dens = { desert: 3500, forest: 9000, quarry: 2200, badlands: 6500, park: 7000 }[def.theme] || 4000;
     const tufts = place(Math.floor(dens * Math.min(1, quality + 0.3)), W.halfW + 1.2, W.park ? 999 : 38, (x, z) => W.sampleGrid(W.M, x, z) < 0.35 && (!W.park || Math.max(Math.abs(x), Math.abs(z)) > def.arena + 4)).map((p) => ({ ...p, sx: 0.7 + r() * 1.1, sy: 0.6 + r() * 0.9, sz: 0.7 + r() * 1.1, ry: r() * 6, c: [0xffffff, 0xe8e8d0, 0xd0e0b0, 0xf0ffe0][Math.floor(r() * 4)] }));
-    makeInst(gg2, new THREE.MeshStandardMaterial({ map: gt, color: tint, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }), tufts, false);
+    makeInst(gg2, new THREE.MeshBasicMaterial({ map: gt, alphaMap: ga, color: new THREE.Color(tint).multiplyScalar(0.8), alphaTest: 0.5, side: THREE.DoubleSide }), tufts, false);
     const peb = place(1400, W.halfW - 1, W.halfW + 14).map((p) => ({ ...p, s: 0.07 + r() * 0.16, sy: 0.05 + r() * 0.09, ry: r() * 6 }));
     makeInst(rockGeo(31), rockMat, peb.map((q) => ({ ...q, sx: q.s, sz: q.s })), false);
   }
