@@ -112,6 +112,7 @@ export function buildScenery(W, quality = 1) {
     }
     return out;
   };
+  const postM0 = new THREE.MeshStandardMaterial({ color: 0xdddddd });
   const solids = (items, rad) => items.forEach((it) => W.addObstacle({ x: it.x, z: it.z, r: rad(it), kind: 'solid' }));
 
   if (def.theme === 'forest') {
@@ -133,6 +134,32 @@ export function buildScenery(W, quality = 1) {
     // far buttes
     const buttes = []; for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + r() * 0.3, rr = half - 26 + r() * 10; const w = 35 + r() * 60, h = 28 + r() * 50; const x = Math.cos(a) * rr, z = Math.sin(a) * rr; buttes.push({ x, z, y: W.height(x, z) + h / 2 - 6, sx: w, sy: h, sz: w * (0.6 + r() * 0.5), ry: r() * 3 }); }
     makeInst(butteGeo(2), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), buttes, false);
+  } else if (def.theme === 'badlands') {
+    const rocks = place(380, W.halfW + 4, 140).map((p) => ({ ...p, s: 0.8 + r() * 3.0, ry: r() * 6 })); makeInst(rockGeo(21), rockMat, rocks); solids(rocks, (t) => 0.95 * t.s);
+    const scrub = place(700, W.halfW + 3, 999).map((p) => ({ ...p, sx: 0.6 + r() * 0.6, sy: 0.4 + r() * 0.3, sz: 0.6 + r() * 0.6, c: [0x6f7a3a, 0x8a8a4a, 0x5f6a32][Math.floor(r() * 3)] }));
+    makeInst(colorize(strip(new THREE.IcosahedronGeometry(1, 1)), 0xffffff, 0.2), mat, scrub, false);
+    const logs = place(30, W.halfW + 3.5, 14).map((p) => ({ ...p, y: p.y + 0.3, sx: 0.4, sy: 3 + r() * 3, sz: 0.4, rz: Math.PI / 2, ry: r() * 6, c: 0xffffff }));
+    makeInst(colorize(strip(new THREE.CylinderGeometry(1, 1, 1, 7)), 0x6b5a46, 0.1), mat, logs); logs.forEach((l) => W.addObstacle({ x: l.x, z: l.z, r: 0.9, kind: 'solid' }));
+    const buttes = []; for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2 + r() * 0.3, rr = half - 28 + r() * 10, w = 40 + r() * 60, h = 22 + r() * 40, x = Math.cos(a) * rr, z = Math.sin(a) * rr; buttes.push({ x, z, y: W.height(x, z) + h / 2 - 6, sx: w, sy: h, sz: w * (0.6 + r() * 0.5), ry: r() * 3 }); }
+    makeInst(butteGeo(7), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, color: 0xc8c4bc }), buttes, false);
+    // spectators clustered at the jumps, tyre walls at the corners, sponsor banners
+    const crowd = []; const cols = [0xd23a1c, 0x2a63b8, 0xe0b020, 0x3a9a4a, 0xf0f0f0, 0x222222, 0xc040a0];
+    for (const j of W.jumps) for (let k = 0; k < 14; k++) { const side = k % 2 ? 1 : -1, s = j.s0 + j.up + (r() * (j.gap + j.land)), p = W.at(s, side * (W.halfW + 4 + r() * 4)); crowd.push({ x: p.x, z: p.z, y: W.height(p.x, p.z), s: 0.9 + r() * 0.2, ry: Math.atan2(-side * p.tz, side * p.tx) + (r() - 0.5), c: cols[Math.floor(r() * cols.length)] }); }
+    for (let k = 0; k < 90; k++) { const side = r() < 0.5 ? 1 : -1, p = W.at(r() * W.L, side * (W.halfW + 4.5 + r() * 5)); crowd.push({ x: p.x, z: p.z, y: W.height(p.x, p.z), s: 0.9 + r() * 0.2, ry: r() * 6, c: cols[Math.floor(r() * cols.length)] }); }
+    const person = mergeGeometries([colorize(strip(new THREE.CapsuleGeometry(0.22, 0.7, 3, 8)).translate(0, 1.0, 0), 0xffffff), colorize(strip(new THREE.SphereGeometry(0.15, 8, 6)).translate(0, 1.7, 0), 0xe0b090)]);
+    makeInst(person, mat, crowd, false);
+    const bannerTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#ff6a1a'; g.fillRect(0, 0, 512, 14); g.fillRect(0, 114, 512, 14); g.fillStyle = '#fff'; g.font = 'bold 70px Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HARD ENDURO', 256, 66); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const bm = new THREE.MeshStandardMaterial({ map: bannerTex, side: THREE.DoubleSide, roughness: 0.8 });
+    for (let k = 0; k < 16; k++) { const side = k % 2 ? 1 : -1, p = W.at((k + 0.5) / 16 * W.L, side * (W.halfW + 3.4)); const b = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.25), bm); b.position.set(p.x, W.height(p.x, p.z) + 1.5, p.z); b.rotation.y = Math.atan2(p.tx, p.tz) + Math.PI / 2 * 0; for (const dx of [-2.4, 2.4]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 5), postM0); pl.position.set(dx, -0.4, 0); b.add(pl); } group.add(b); }
+    // hazard tape along both edges
+    const tc = document.createElement('canvas'); tc.width = 64; tc.height = 16; const tg = tc.getContext('2d'); tg.fillStyle = '#ffc21a'; tg.fillRect(0, 0, 64, 16); tg.fillStyle = '#111'; for (let i = -1; i < 5; i++) { tg.beginPath(); tg.moveTo(i * 16, 0); tg.lineTo(i * 16 + 8, 0); tg.lineTo(i * 16 + 16, 16); tg.lineTo(i * 16 + 8, 16); tg.fill(); }
+    const tex2 = new THREE.CanvasTexture(tc); tex2.wrapS = THREE.RepeatWrapping; tex2.colorSpace = THREE.SRGBColorSpace; tex2.repeat.set(1, 1);
+    for (const side of [-1, 1]) {
+      const pos = [], uv = [], idx = []; let n = 0;
+      for (let s = 0; s <= W.L; s += 2) { const p = W.at(s, side * (W.halfW + 1.1)), y = W.height(p.x, p.z) + 0.95; pos.push(p.x, y, p.z, p.x, y + 0.12, p.z); uv.push(s / 8, 0, s / 8, 1); if (n) idx.push((n - 1) * 2, (n - 1) * 2 + 1, n * 2, n * 2 + 1, n * 2, (n - 1) * 2 + 1); n++; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      group.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex2, side: THREE.DoubleSide })));
+    }
   } else if (def.theme === 'quarry') {
     const rocks = place(300, W.halfW + 4, 130).map((p) => ({ ...p, s: 1 + r() * 3.2, ry: r() * 6 })); makeInst(rockGeo(13), rockMat, rocks); solids(rocks, (t) => 0.95 * t.s);
     const barrels = place(70, W.halfW + 3.5, 18).map((p) => ({ ...p, s: 1, ry: r() * 6, c: [0xd23a1c, 0x2a63b8, 0xe0b020, 0x3a3a3a][Math.floor(r() * 4)] })); makeInst(barrelGeo(0xffffff), mat, barrels); solids(barrels, () => 0.5);
@@ -158,7 +185,7 @@ export function buildScenery(W, quality = 1) {
 
   // edge posts and corner barriers on race tracks
   const cl = W.cl;
-  if (!W.park) {
+  if (!W.park && def.theme !== 'badlands') {
     const posts = [];
     const pst = new THREE.Object3D();
     for (let s = 6; s < W.L; s += 14) for (const side of [-1, 1]) {

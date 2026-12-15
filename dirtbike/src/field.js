@@ -9,6 +9,7 @@ export const THEMES = {
   desert: { dirt: 0xb8814b, dirt2: 0xcb9a64, ground: 0xd8b07a, ground2: 0xc59760, rock: 0xa65f38, mud: 0x4a321e, mu: 0.78, crr: 0.085, kind: SURF.SAND, dust: 0xd9b27c, fog: 0xe6cfa4 },
   forest: { dirt: 0x7b5636, dirt2: 0x8c6641, ground: 0x4d6c33, ground2: 0x3d5a2a, rock: 0x6b6358, mud: 0x35261a, mu: 0.85, crr: 0.07, kind: SURF.GRASS, dust: 0x8a6c4a, fog: 0xb7c5c0 },
   quarry: { dirt: 0x9a6f55, dirt2: 0xad8266, ground: 0x8a8279, ground2: 0x70685f, rock: 0x5c554e, mud: 0x4b3a2d, mu: 0.9, crr: 0.055, kind: SURF.DIRT, dust: 0xb59a86, fog: 0xd9c4b0 },
+  badlands: { dirt: 0x8d877b, dirt2: 0xa19b8f, ground: 0x8e9068, ground2: 0x797b58, rock: 0xa39e92, mud: 0x45382a, mu: 0.85, crr: 0.07, kind: SURF.GRASS, dust: 0xbab3a3, fog: 0xd2d6d4 },
   park: { dirt: 0xb4885a, dirt2: 0xc59a6a, ground: 0x6f8f45, ground2: 0x5e7d3a, rock: 0x7a6e60, mud: 0x4a3623, mu: 0.85, crr: 0.07, kind: SURF.GRASS, dust: 0xcaa573, fog: 0xdcd1b6 },
 };
 
@@ -150,7 +151,7 @@ export function buildField(def) {
                 mud = Math.max(mud, clamp(f * m.amt * (1 - smooth(halfW, halfW + 4, d)), 0, 1));
               }
             }
-            if (def.theme === 'forest') mud = Math.max(mud, smooth(0.5, 0.75, noise.fbm(x / 14 + 40, z / 14, 3)) * 0.8 * (1 - smooth(halfW, halfW + 3, d)));
+            if (def.theme === 'forest' || def.theme === 'badlands') mud = Math.max(mud, smooth(0.5, 0.75, noise.fbm(x / 14 + 40, z / 14, 3)) * 0.8 * (1 - smooth(halfW, halfW + 3, d)));
           }
           if (def.theme === 'forest' && d >= halfW + 3) mud = Math.max(mud, smooth(0.45, 0.8, noise.fbm(x / 30, z / 30 + 20, 3)) * 0.55);
         } else h = hn;

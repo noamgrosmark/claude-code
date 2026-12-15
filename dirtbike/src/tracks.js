@@ -24,6 +24,17 @@ export const TRACKS = [
     sky: { top: '#4a6f95', hor: '#cfd8d9' },
   },
   {
+    id: 'enduro', name: 'HARD ENDURO', kind: 'race', theme: 'badlands', seed: 51, half: 330, halfW: 5.8,
+    blurb: 'Tournament-style hard enduro: tape-lined badlands, deep mud bogs, whoops and big spectator jumps.',
+    difficulty: 3,
+    pts: [[0,-150],[-60,-155],[-120,-150],[-165,-120],[-170,-70],[-140,-35],[-160,10],[-195,45],[-185,100],[-140,125],[-95,115],[-60,85],[-20,100],[10,140],[50,175],[110,175],[160,140],[170,90],[130,55],[150,10],[175,-35],[160,-95],[110,-135],[55,-150]],
+    hillAmp: 13, elev: [[1, 3.0, 2.2], [2, 1.8, 0.9], [3, 1.0, 3.7]],
+    jumps: [{f:0.04,up:6,h:1.3,gap:9,land:12},{f:0.50,up:7,h:1.9,gap:12,land:16},{f:0.572,up:6,h:1.3,gap:7,land:9},{f:0.618,up:6,h:1.3,gap:7,land:9},{f:0.757,up:6,h:1.5,gap:9,land:12},{f:0.885,up:8,h:2.4,gap:15,land:18}],
+    mud: [{a:0.10,b:0.24,side:'all',amt:1},{a:0.28,b:0.40,side:'left',amt:0.95},{a:0.44,b:0.485,side:'all',amt:1},{a:0.52,b:0.60,side:'right',amt:0.95},{a:0.66,b:0.74,side:'all',amt:1},{a:0.805,b:0.865,side:'all',amt:1}],
+    whoops: [{a:0.065,b:0.115,wave:6.5,amp:0.25},{a:0.402,b:0.46,wave:6.5,amp:0.28}],
+    sky: { top: '#5f82a8', hor: '#d6dad8' },
+  },
+  {
     id: 'quarry', name: 'REDROCK QUARRY', kind: 'race', theme: 'quarry', seed: 37, half: 330, halfW: 6.5,
     blurb: 'Industrial quarry with huge step-ups and gap jumps. Commit or crash.',
     difficulty: 3,
