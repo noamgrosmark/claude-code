@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dirt Rush — Off-Road Moto Racing</title>
-<meta name="claude:search" content="Dirt Rush is a 3D dirt bike racing and freestyle game that runs in the browser. Pick a track, a bike with its own engine sound and a livery (including leather, spiked, Christmas and fire skins), then race bots, free-roam, or score points with jumps, backflips and drifts. Features suspension and mud physics, weather and time-of-day controls, and a JoJo-style time stop on the T key. Similar to Excitebike, MX vs ATV or Trials games.">
+<meta name="claude:search" content="Dirt Rush is a 3D dirt bike racing and freestyle game that runs in the browser. Pick a track, a bike with its own engine sound and a livery (including leather, spiked, Christmas and fire skins), then race bots, free-roam, or score points with jumps, backflips and drifts. Features suspension and mud physics, weather and time-of-day controls,. Similar to Excitebike, MX vs ATV or Trials games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -132,17 +132,9 @@ body.frozen #tsTint,body.frozen #tsGo,body.frozen #tsCount{opacity:1}
     <div id="wrong" class="hidden">WRONG WAY</div>
     <div id="tricks"></div>
     <div id="air"></div>
-    <div id="tsIcon"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="rgba(8,10,15,.65)" stroke="rgba(255,255,255,.2)" stroke-width="3"/><circle id="tsArc" cx="37" cy="37" r="32" fill="none" stroke="#c6ff3a" stroke-width="5" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="0" transform="rotate(-90 37 37)"/></svg><div class="k">T<small id="tsLbl">TIME STOP</small></div></div>
     <div id="speedo"><div id="spd">0<small>KM/H</small></div><div id="gear">N</div><div id="rpmbar"><i></i></div><div id="bikeName"></div></div>
     <div id="fpTag"></div>
-    <div id="keysHint">W/S gas·brake &nbsp; A/D steer &nbsp; SPACE hop &nbsp; SHIFT drift &nbsp; <b>in air:</b> S backflip · W frontflip &nbsp; C camera &nbsp; T time stop &nbsp; R respawn &nbsp; M mute</div>
-  </div>
-  <div id="ts">
-    <div id="tsGo"></div><div id="tsTint"></div><div id="tsInv"></div><div id="tsFlash"></div>
-    <svg id="tsClock" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="none" stroke="#e8ff7a" stroke-width="3"/><circle cx="100" cy="100" r="86" fill="none" stroke="#e8ff7a" stroke-width="1" stroke-dasharray="2 4"/><g id="tsTicks" stroke="#e8ff7a"></g><g class="hand"><line x1="100" y1="100" x2="100" y2="22" stroke="#ff3b3b" stroke-width="3" stroke-linecap="round"/></g><circle cx="100" cy="100" r="5" fill="#e8ff7a"/><g font-family="Oswald,sans-serif" font-size="15" fill="#e8ff7a" text-anchor="middle"><text x="100" y="34">XII</text><text x="170" y="106">III</text><text x="100" y="178">VI</text><text x="30" y="106">IX</text></g></svg>
-    <div id="tsText"></div>
-    <div id="tsCount">TIME HAS STOPPED</div>
-    <svg id="tsShatter" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#fff" stroke-width=".35" fill="none" opacity=".9"><path d="M50 50 L10 0 M50 50 L90 4 M50 50 L100 40 M50 50 L96 96 M50 50 L40 100 M50 50 L0 80 M50 50 L2 30 M30 25 L36 14 M70 28 L78 12 M72 72 L88 80 M28 70 L14 84 M50 50 L66 0 M50 50 L16 100"/></g></svg>
+    <div id="keysHint">W/S gas·brake &nbsp; A/D steer &nbsp; SPACE hop &nbsp; SHIFT drift &nbsp; <b>in air:</b> S backflip · W frontflip &nbsp; C camera &nbsp; R respawn &nbsp; M mute</div>
   </div>
   <div id="pause" class="overlay hidden"><div class="box" id="pauseBox"></div></div>
   <div id="results" class="overlay hidden"><div class="box" id="resultsBox"></div></div>

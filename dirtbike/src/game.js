@@ -149,7 +149,6 @@ export class Game {
     if (inp.pressed('KeyC')) { this.setFirstPerson(!this.fp); }
     if (inp.pressed('KeyM')) { const m = this.sfx.toggleMute(); this.banner(m ? 'MUTED' : 'SOUND ON', '', 700); }
     if (inp.pressed('KeyR') && this.state === 'racing') { this.respawn(pl, 0); this.sfx.click(); }
-    if (inp.pressed('KeyT')) this.tryTimeStop();
     // ---- countdown
     if (this.state === 'countdown') {
       S.count -= dt; const n = Math.ceil(S.count - 0.6);
@@ -655,7 +654,6 @@ export class Game {
     $('wrong').classList.add('hidden'); $('tricks').innerHTML = ''; $('banner').classList.remove('on'); $('count').textContent = ''; $('air').classList.remove('on'); $('combo').textContent = '';
     $('posT').textContent = S.racers.length; $('scoreV').textContent = '0'; $('timerV').textContent = '';
     $('keysHint').style.opacity = 1; setTimeout(() => { const k = $('keysHint'); if (k) k.style.transition = 'opacity 2s', k.style.opacity = 0.35; }, 9000);
-    $('tsArc').style.strokeDashoffset = 0;
   }
   setCount(t) { const c = $('count'); c.textContent = t; c.classList.remove('pop'); void c.offsetWidth; if (t) c.classList.add('pop'); }
   banner(t, sub = '', ms = 1400) {
@@ -668,10 +666,6 @@ export class Game {
     const sp = b.spec; $('gear').textContent = sp.engine === 'electric' ? 'EV' : (b.speed < 0.8 && b.rpm < sp.idle * 1.5 ? 'N' : String(b.gear + 1));
     $('rpmbar').firstChild.style.width = clamp(b.rpm / sp.redline * 100, 0, 100) + '%';
     // time stop icon
-    const ts = this.ts, arc = $('tsArc'), lbl = $('tsLbl');
-    if (ts.active) { arc.style.strokeDashoffset = 201 * (ts.t / TS_DURATION); arc.style.stroke = '#c6ff3a'; lbl.textContent = 'STOPPED'; }
-    else if (ts.cd > 0) { arc.style.strokeDashoffset = 201 * (ts.cd / TS_COOLDOWN); arc.style.stroke = '#667'; lbl.textContent = ts.cd.toFixed(0) + 's'; }
-    else { arc.style.strokeDashoffset = 0; arc.style.stroke = '#c6ff3a'; lbl.textContent = 'TIME STOP'; }
     $('wrong').classList.toggle('hidden', !(S.wrongT > 1));
     S.hudT -= dt;
     if (S.hudT <= 0) {
